@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Cookie Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #1a1a2e;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .warning i {
+            font-size: 20px;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-check {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-check:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-check:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-clear {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #da190b;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .stat-box h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        
+        .results {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .results-header {
+            display: flex;
+            background: #f8f9fa;
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .results-header span:first-child {
+            flex: 2;
+        }
+        
+        .results-header span:last-child {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .results-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            display: flex;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cookie-value {
+            flex: 2;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            padding-right: 10px;
+        }
+        
+        .status {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .status.valid {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.error {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .footer a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍪 Roblox Cookie Checker</h1>
+        <p class="subtitle">Cek status cookie Roblox Anda (Valid / Invalid)</p>
+        
+        <div class="warning">
+            <i>⚠️</i>
+            <div>
+                <strong>Peringatan:</strong> Website ini berjalan 100% di browser Anda. 
+                Tidak ada data yang dikirim ke server. Gunakan dengan bijak dan hanya untuk cookie milik sendiri.
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <label for="cookies">Masukkan Cookie Roblox (satu per baris):</label>
+            <textarea id="cookies" placeholder="Contoh:&#10;COOKIE_1&#10;COOKIE_2&#10;COOKIE_3"></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-check" id="checkBtn" onclick="checkCookies()">🔍 Check Cookies</button>
+            <button class="btn-clear" id="clearBtn" onclick="clearAll()">🗑️ Clear All</button>
+        </div>
+        
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill">0%</div>
+        </div>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-box">
+                <h3>Total</h3>
+                <div class="number" id="totalCount">0</div>
+            </div>
+            <div class="stat-box">
+                <h3>Valid</h3>
+                <div class="number" id="validCount">0</div>
+            </div>
+            <div class="stat-box">
+                <h3>Invalid</h3>
+                <div class="number" id="invalidCount">0</div>
+            </div>
+        </div>
+        
+        <div class="results" id="results" style="display: none;">
+            <div class="results-header">
+                <span>Cookie</span>
+                <span>Status</span>
+            </div>
+            <div class="results-list" id="resultsList"></div>
+        </div>
+        
+        <div class="footer">
+            ⚡ Client-side only | Data tidak disimpan | 
+            <a href="#" onclick="exportResults()">Export Hasil</a>
+        </div>
+    </div>
+
+    <script>
+        let cookies = [];
+        let isValid = true;
+        
+        async function checkCookies() {
+            const textarea = document.getElementById('cookies');
+            const rawCookies = textarea.value.split('\n').filter(cookie => cookie.trim() !== '');
+            
+            if (rawCookies.length === 0) {
+                alert('Masukkan minimal 1 cookie!');
+                return;
+            }
+            
+            // Reset UI
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('progressBar').style.display = 'block';
+            document.getElementById('stats').style.display = 'flex';
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('resultsList').innerHTML = '';
+            
+            // Update progress
+            updateProgress(0, rawCookies.length);
+            
+            const results = [];
+            let validCount = 0;
+            let invalidCount = 0;
+            
+            for (let i = 0; i < rawCookies.length; i++) {
+                const cookie = rawCookies[i].trim();
+                
+                // Update progress
+                updateProgress(i + 1, rawCookies.length);
+                
+                // Check cookie
+                const status = await checkSingleCookie(cookie);
+                
+                if (status === 'valid') {
+                    validCount++;
+                } else if (status === 'invalid') {
+                    invalidCount++;
+                }
+                
+                results.push({
+                    cookie: maskCookie(cookie),
+                    status: status
+                });
+                
+                // Update display
+                displayResult(cookie, status);
+                updateStats(rawCookies.length, validCount, invalidCount);
+                
+                // Small delay to avoid rate limiting
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            // Selesai
+            document.getElementById('checkBtn').disabled = false;
+            document.getElementById('progressFill').innerHTML = 'Selesai!';
+            
+            // Simpan hasil untuk export
+            window.lastResults = results;
+        }
+        
+        async function checkSingleCookie(cookie) {
+            try {
+                const response = await fetch('https://users.roblox.com/v1/users/authenticated', {
+                    headers: {
+                        'Cookie': `.ROBLOSECURITY=${cookie}`
+                    }
+                });
+                
+                if (response.status === 200) {
+                    return 'valid';
+                } else if (response.status === 401) {
+                    return 'invalid';
+                } else {
+                    return 'error';
+                }
+            } catch (error) {
+                console.error('Error checking cookie:', error);
+                return 'error';
+            }
+        }
+        
+        function maskCookie(cookie) {
+            if (cookie.length <= 10) return cookie;
+            return cookie.substring(0, 10) + '...' + cookie.substring(cookie.length - 5);
+        }
+        
+        function displayResult(cookie, status) {
+            const resultsList = document.getElementById('resultsList');
+            const resultItem = document.createElement('div');
+            resultItem.className = 'result-item';
+            
+            const statusText = {
+                'valid': '✅ Valid',
+                'invalid': '❌ Invalid',
+                'error': '⚠️ Error'
+            };
+            
+            const statusClass = {
+                'valid': 'valid',
+                'invalid': 'invalid',
+                'error': 'error'
+            };
+            
+            resultItem.innerHTML = `
+                <span class="cookie-value">${maskCookie(cookie)}</span>
+                <span class="status ${statusClass[status]}">${statusText[status]}</span>
+            `;
+            
+            resultsList.appendChild(resultItem);
+        }
+        
+        function updateProgress(current, total) {
+            const percentage = Math.round((current / total) * 100);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressFill').innerHTML = percentage + '%';
+        }
+        
+        function updateStats(total, valid, invalid) {
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('validCount').textContent = valid;
+            document.getElementById('invalidCount').textContent = invalid;
+        }
+        
+        function clearAll() {
+            document.getElementById('cookies').value = '';
+            document.getElementById('progressBar').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('resultsList').innerHTML = '';
+            document.getElementById('checkBtn').disabled = false;
+        }
+        
+        function exportResults() {
+            if (!window.lastResults || window.lastResults.length === 0) {
+                alert('Tidak ada hasil untuk diexport!');
+                return;
+            }
+            
+            const valid = window.lastResults.filter(r => r.status === 'valid').map(r => r.cookie);
+            const invalid = window.lastResults.filter(r => r.status === 'invalid').map(r => r.cookie);
+            const error = window.lastResults.filter(r => r.status === 'error').map(r => r.cookie);
+            
+            const text = `=== HASIL CHECK COOKIE ROBLOX ===\n` +
+                        `Total: ${window.lastResults.length}\n` +
+                        `Valid: ${valid.length}\n` +
+                        `Invalid: ${invalid.length}\n` +
+                        `Error: ${error.length}\n\n` +
+                        `=== COOKIE VALID ===\n${valid.join('\n')}\n\n` +
+                        `=== COOKIE INVALID ===\n${invalid.join('\n')}\n\n` +
+                        `=== COOKIE ERROR ===\n${error.join('\n')}`;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `roblox-cookies-${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // Paste otomatis dari clipboard
+        document.addEventListener('paste', function(e) {
+            const textarea = document.getElementById('cookies');
+            if (document.activeElement !== textarea) {
+                e.preventDefault();
+                const pasted = e.clipboardData.getData('text');
+                textarea.value = pasted;
+            }
+        });
+    </script>
+</body>
+</html>
